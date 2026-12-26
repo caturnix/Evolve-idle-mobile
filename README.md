@@ -1,5 +1,9 @@
 # Evolve
 
+## Android APK
+
+[Build an offline APK](android/README.md) with the mobile UI, local saves and bundled wiki. The instructions cover Windows, Linux and macOS.
+
 ## Play
 
 https://pmotschmann.github.io/Evolve/

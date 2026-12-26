@@ -1,0 +1,9 @@
+{
+  "name": "evolve-apk-build",
+  "private": true,
+  "dependencies": {
+    "esbuild": "0.25.0",
+    "less": "3.13.0",
+    "csso-cli": "4.0.2"
+  }
+}
