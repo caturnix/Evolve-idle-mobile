@@ -142,7 +142,7 @@ def main():
     parser.add_argument('--sdk', default=os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT'))
     parser.add_argument('--key-dir', type=Path, default=Path.home() / '.evolve-android')
     parser.add_argument('--original-id', action='store_true', help='Use the original Beta APK package ID')
-    parser.add_argument('--number', type=int, default=5, help='Build number for Beta 58')
+    parser.add_argument('--number', type=int, default=6, help='Build number for Beta 58')
     args = parser.parse_args()
     if not args.sdk or not 1 <= args.number <= 99:
         parser.error('Set ANDROID_HOME or pass --sdk, and use a build number from 1 to 99.')
@@ -176,7 +176,7 @@ def main():
         dex.mkdir()
         activity = work / 'GameActivity.java'
         activity.write_text(replace_once((HERE / activity.name).read_text(encoding='utf-8'),
-                                         'Beta 58 · Build 5', f'Beta 58 · Build {args.number}'), encoding='utf-8')
+                                         'Beta 58 · Build 6', f'Beta 58 · Build {args.number}'), encoding='utf-8')
         run('java', '-m', 'jdk.compiler/com.sun.tools.javac.Main', '-encoding', 'UTF-8',
             '-proc:none', '-source', '8', '-target', '8', '-bootclasspath',
             os.pathsep.join(map(str, [jar, tools / 'core-lambda-stubs.jar'])),
@@ -185,8 +185,8 @@ def main():
             '--min-api', '26', '--release', '--lib', jar, '--output', dex, *classes.rglob('*.class'))
         manifest = work / 'AndroidManifest.xml'
         text = (HERE / manifest.name).read_text(encoding='utf-8')
-        text = replace_once(text, '15005805', str(15005800 + args.number))
-        text = replace_once(text, '1.5.0-beta58.5', f'1.5.0-beta58.{args.number}')
+        text = replace_once(text, '15005806', str(15005800 + args.number))
+        text = replace_once(text, '1.5.0-beta58.6', f'1.5.0-beta58.{args.number}')
         if not args.original_id:
             text = replace_once(text, f'package="{PACKAGE}"', f'package="{PACKAGE}.personal"')
             text = replace_once(text, 'Evolve 1.5 Beta', 'Evolve Personal')

@@ -129,7 +129,7 @@ public final class GameActivity extends Activity {
             runOnUiThread(()->{if(pending==null){pending=data.getBytes(StandardCharsets.UTF_8);choose(SAVE);}});
         }
         @JavascriptInterface public void about(){
-            runOnUiThread(()->new AlertDialog.Builder(GameActivity.this).setTitle("Evolve 1.5.0 Beta 58 · Build 5")
+            runOnUiThread(()->new AlertDialog.Builder(GameActivity.this).setTitle("Evolve 1.5.0 Beta 58 · Build 6")
                 .setMessage("Independent offline Android build. Evolve by Peter Motschmann (Demagorddon). MPL 2.0.\n\nGame source and license are included in the APK under assets/source and assets/LICENSE.\n\nExport a save file before uninstalling or clearing app storage. Google Drive sync is disabled. Use the system file picker to choose a backup location.")
                 .setPositiveButton("Close",null).setNeutralButton("Source",(d,id)->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/caturnix/Evolve-idle-mobile/tree/android-build")));}catch(ActivityNotFoundException ex){notifyUser("No browser available.");}}).show());
         }

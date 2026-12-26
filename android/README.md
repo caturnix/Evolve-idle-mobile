@@ -4,6 +4,8 @@ This branch packages the mobile web UI in an offline Android WebView. It include
 
 The default build installs as **Evolve Personal** alongside **Evolve 1.5 Beta**. Each app has separate save storage. Export a backup from Settings before testing a new APK. Keep the old app until you have verified your save in the new one.
 
+In the pinned Queue, drag a building name or count to reorder it. Swipe over a timer or the empty part of a row to scroll. To keep the divider in place when swapping Queue and Resources, turn off **Remember separate heights for pinned panels** in Settings. Turning it back on restores both previous heights. These preferences stay on this device.
+
 ## 1. Install the tools
 
 | Tool | What to install |
@@ -64,7 +66,7 @@ You can also pass `--sdk "path/to/sdk"` to the script. The first build needs net
 
 ## 4. Find the APK and back up the signing key
 
-A successful build prints the signing certificate fingerprint, APK path and SHA-256 checksum. The default output is `android/out/Evolve-1.5.0-Beta58-Build5-Personal.apk`.
+A successful build prints the signing certificate fingerprint, APK path and SHA-256 checksum. The default output is `android/out/Evolve-1.5.0-Beta58-Build6-Personal.apk`.
 
 On first use the script creates a signing key in `.evolve-android` under your home folder. Back up **both** `local.p12` and `keypass` in private, encrypted storage. The latter contains the password. Keep them outside the repository and never share them. You can use `--key-dir` to choose a private directory outside the checkout. Reuse the same directory for updates.
 
@@ -80,12 +82,12 @@ The default application ID is `org.local.evolve.beta15.personal`. The optional `
 With USB debugging enabled and an authorized phone, you can alternatively use Platform-Tools on PATH.
 
 ```sh
-adb install -r android/out/Evolve-1.5.0-Beta58-Build5-Personal.apk
+adb install -r android/out/Evolve-1.5.0-Beta58-Build6-Personal.apk
 ```
 
 ## 6. Update or rebuild
 
-On the Android branch, update with `git pull --ff-only`. Repeat the Android npm command if the lockfile changed. Build with a higher number for another Beta 58 revision, for example `py -3.12 android/build.py --number 6` or `python3 android/build.py --number 6`. This changes the filename, version name, version code and About dialog. The script accepts 1 through 99 for this beta. Keep the application ID and key unchanged for in-place updates.
+On the Android branch, update with `git pull --ff-only`. Repeat the Android npm command if the lockfile changed. Build with a higher number for another Beta 58 revision, for example `py -3.12 android/build.py --number 7` or `python3 android/build.py --number 7`. This changes the filename, version name, version code and About dialog. The script accepts 1 through 99 for this beta. Keep the application ID and key unchanged for in-place updates.
 
 To bring newer web UI commits into this branch, first commit local work, then run `git fetch origin` and `git merge origin/mobile-ui-deadspace` from `android-build`. Review conflicts and test a fresh build before publishing. Keep Android commits on this branch so the upstream UI pull request stays focused.
 
