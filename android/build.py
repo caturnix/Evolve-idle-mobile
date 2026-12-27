@@ -16,7 +16,8 @@ ROOT = HERE.parent
 MODULES = HERE / 'node_modules'
 SDK_TOOLS = '35.0.0'
 PACKAGE = 'org.local.evolve.beta15'
-APP_FILES = ['AndroidManifest.xml', 'GameActivity.java', 'res/drawable/launcher.xml',
+BACKUP_JAVA = ['BackupBridge.java', 'BackupStore.java']
+APP_FILES = BACKUP_JAVA + ['backups.js', 'AndroidManifest.xml', 'GameActivity.java', 'res/drawable/launcher.xml',
              'build.py', 'package.json', 'package-lock.json', 'device.css', 'device.js', 'README.md']
 
 
@@ -55,6 +56,7 @@ def localize_html(assets, page, cache):
     extra = '<script>function gtag(){}</script>'
     if page == 'index.html':
         extra += '<link rel="stylesheet" href="device.css"><script src="device.js"></script>'
+        extra += '<script src="evolve/save-codec.js"></script><script src="backups.js"></script>'
     (assets / page).write_text(replace_once(html, '</head>', extra + '</head>'), encoding='utf-8')
 
 
@@ -78,7 +80,7 @@ def web(work, assets, cache):
                 dst = assets / file.relative_to(ROOT)
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(file, dst)
-    for name in ['device.js', 'device.css']:
+    for name in ['device.js', 'device.css', 'backups.js']:
         shutil.copyfile(HERE / name, assets / name)
     for page in ['index.html', 'wiki.html']:
         localize_html(assets, page, cache)
@@ -142,7 +144,7 @@ def main():
     parser.add_argument('--sdk', default=os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT'))
     parser.add_argument('--key-dir', type=Path, default=Path.home() / '.evolve-android')
     parser.add_argument('--original-id', action='store_true', help='Use the original Beta APK package ID')
-    parser.add_argument('--number', type=int, default=6, help='Build number for Beta 58')
+    parser.add_argument('--number', type=int, default=7, help='Build number for Beta 58')
     args = parser.parse_args()
     if not args.sdk or not 1 <= args.number <= 99:
         parser.error('Set ANDROID_HOME or pass --sdk, and use a build number from 1 to 99.')
@@ -176,17 +178,17 @@ def main():
         dex.mkdir()
         activity = work / 'GameActivity.java'
         activity.write_text(replace_once((HERE / activity.name).read_text(encoding='utf-8'),
-                                         'Beta 58 · Build 6', f'Beta 58 · Build {args.number}'), encoding='utf-8')
+                                         'Beta 58 · Build 7', f'Beta 58 · Build {args.number}'), encoding='utf-8')
         run('java', '-m', 'jdk.compiler/com.sun.tools.javac.Main', '-encoding', 'UTF-8',
             '-proc:none', '-source', '8', '-target', '8', '-bootclasspath',
             os.pathsep.join(map(str, [jar, tools / 'core-lambda-stubs.jar'])),
-            '-d', classes, activity)
+            '-d', classes, activity, *(HERE / name for name in BACKUP_JAVA))
         run('java', '-cp', tools / 'lib/d8.jar', 'com.android.tools.r8.D8',
             '--min-api', '26', '--release', '--lib', jar, '--output', dex, *classes.rglob('*.class'))
         manifest = work / 'AndroidManifest.xml'
         text = (HERE / manifest.name).read_text(encoding='utf-8')
-        text = replace_once(text, '15005806', str(15005800 + args.number))
-        text = replace_once(text, '1.5.0-beta58.6', f'1.5.0-beta58.{args.number}')
+        text = replace_once(text, '15005807', str(15005800 + args.number))
+        text = replace_once(text, '1.5.0-beta58.7', f'1.5.0-beta58.{args.number}')
         if not args.original_id:
             text = replace_once(text, f'package="{PACKAGE}"', f'package="{PACKAGE}.personal"')
             text = replace_once(text, 'Evolve 1.5 Beta', 'Evolve Personal')

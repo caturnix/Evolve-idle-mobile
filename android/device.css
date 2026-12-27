@@ -14,3 +14,33 @@
   .offlineBox {max-height:88vh;overflow:auto}
 }
 @media (max-width:48rem) { :root {--mobile-nav-height:52px} }
+
+#openBackupManager { grid-column:1 / -1; min-height:44px }
+body > #openBackupManager { position:fixed;bottom:12px;right:12px;z-index:99999 }
+#backupManager {
+  color-scheme:dark; color:#f0e7d1; background:#242525; border:1px solid #696659;
+  border-radius:14px; padding:0; width:min(94vw,31rem); height:91vh; height:91dvh;
+  max-height:94%; margin:auto; overflow:hidden; font:16px/1.35 system-ui,sans-serif;
+}
+#backupManager[open] {display:flex;flex-direction:column}
+#backupManager::backdrop {background:rgba(0,0,0,.72)}
+#backupManager header {display:flex;justify-content:space-between;align-items:center;background:#363431;padding:8px 14px}
+#backupManager header strong {font-size:1.14em}
+#backupManager strong {color:#ffca64;overflow-wrap:anywhere}
+#backupManager section {overflow:auto;overscroll-behavior:contain;padding:14px;min-height:0}
+#backupManager p, #backupManager small {display:block;color:#d1cbbd;font-size:.88em;overflow-wrap:anywhere;margin:4px 0 10px}
+#backupManager article {border-top:1px solid #58564f;padding:14px 0}
+#backupManager article p {color:#f0e7d1;font-size:1em}
+#backupManager button, #backupManager input, #backupManager select {
+  color:inherit;background:#403e3a;border:1px solid #716e65;border-radius:7px;
+  min-width:0;min-height:44px;padding:6px 9px;font:inherit;font-size:.91em;touch-action:manipulation
+}
+#backupManager .bmActions {display:flex;gap:7px}
+#backupManager .bmActions > * {flex:1}
+#backupManager input {flex:1.8;background:#181a19;width:0}
+#backupManager .bmPrimary {background:#a4dfc3;color:#14281f;font-weight:600}
+#backupManager .bmDelete {color:#ffc0b3;background:transparent}
+#backupManager details {margin:8px 0}
+#backupManager summary {padding:12px 0;cursor:pointer;color:#a4dfc3}
+#backupManager select {width:100%;margin-bottom:12px}
+#backupManager .bmNotice:not(:empty) {padding:8px 14px;font-size:.88em;background:#264038;color:white}

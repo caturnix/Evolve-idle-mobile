@@ -18,6 +18,7 @@ public final class GameActivity extends Activity {
     private static final int SAVE=11, OPEN=12, PACK=13, MAX=4*1024*1024;
     private WebView game, wiki;
     private FrameLayout root;
+    private BackupBridge backups;
     private byte[] pending;
     private ValueCallback<Uri[]> pack;
     private static boolean local(Uri u){ return "https".equals(u.getScheme()) && HOST.equals(u.getAuthority()); }
@@ -40,7 +41,10 @@ public final class GameActivity extends Activity {
         s.setUseWideViewPort(true); s.setLoadWithOverviewMode(isWiki);
         s.setBuiltInZoomControls(isWiki); s.setDisplayZoomControls(false);
         s.setSupportMultipleWindows(false);
-        if(!isWiki) w.addJavascriptInterface(new Documents(),"DeviceSave");
+        if(!isWiki) {
+            w.addJavascriptInterface(new Documents(),"DeviceSave");
+            w.addJavascriptInterface(backups,"DeviceBackups");
+        }
         w.setWebViewClient(new WebViewClient(){
             @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest req){
                 Uri u=req.getUrl(); String p=u.getPath();
@@ -104,10 +108,17 @@ public final class GameActivity extends Activity {
             });
         }
         setContentView(root);
+        backups = new BackupBridge(this, () -> {
+            if (game!=null) game.evaluateJavascript("window.dispatchEvent(new Event('backupfolder'))",null);
+        });
         game=view(false); root.addView(game); game.loadUrl(HOME+"index.html");
     }
     @Override public void onBackPressed(){
-        if(wiki!=null)closeWiki(); else moveTaskToBack(true);
+        if(wiki!=null) closeWiki();
+        else if(game!=null) game.evaluateJavascript(
+            "(function(){const d=document.querySelector('#backupManager[open]');if(!d)return false;d.close();return true;})()",
+            result -> { if(!"true".equals(result)) moveTaskToBack(true); });
+        else moveTaskToBack(true);
     }
     @Override protected void onPause(){if(game!=null)game.onPause();if(wiki!=null)wiki.onPause();super.onPause();}
     @Override protected void onResume(){super.onResume();if(game!=null)game.onResume();if(wiki!=null)wiki.onResume();}
@@ -129,7 +140,7 @@ public final class GameActivity extends Activity {
             runOnUiThread(()->{if(pending==null){pending=data.getBytes(StandardCharsets.UTF_8);choose(SAVE);}});
         }
         @JavascriptInterface public void about(){
-            runOnUiThread(()->new AlertDialog.Builder(GameActivity.this).setTitle("Evolve 1.5.0 Beta 58 · Build 6")
+            runOnUiThread(()->new AlertDialog.Builder(GameActivity.this).setTitle("Evolve 1.5.0 Beta 58 · Build 7")
                 .setMessage("Independent offline Android build. Evolve by Peter Motschmann (Demagorddon). MPL 2.0.\n\nGame source and license are included in the APK under assets/source and assets/LICENSE.\n\nExport a save file before uninstalling or clearing app storage. Google Drive sync is disabled. Use the system file picker to choose a backup location.")
                 .setPositiveButton("Close",null).setNeutralButton("Source",(d,id)->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/caturnix/Evolve-idle-mobile/tree/android-build")));}catch(ActivityNotFoundException ex){notifyUser("No browser available.");}}).show());
         }
@@ -138,6 +149,7 @@ public final class GameActivity extends Activity {
         super.onActivityResult(code,result,intent);
         Uri uri=result==RESULT_OK && intent!=null?intent.getData():null;
         if(uri!=null&&!"content".equals(uri.getScheme()))uri=null;
+        if(code==BackupBridge.PICK){backups.selected(uri);return;}
         if(code==PACK){if(pack!=null){pack.onReceiveValue(uri==null?null:new Uri[]{uri});pack=null;}return;}
         final Uri doc=uri;
         final byte[] content=pending; pending=null;
