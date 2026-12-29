@@ -1,0 +1,151 @@
+/* Keep the wiki's own theme for article text and game-specific colors. */
+:root {
+    --wiki-head: 98px;
+    --wiki-line: rgba(145,139,122,.42);
+    --wiki-wash: rgba(145,139,122,.09);
+    scroll-padding-top: calc(var(--wiki-head) + 10px);
+    -webkit-text-size-adjust: 100%;
+}
+body {padding-top:var(--wiki-head)}
+#menu, #sideContent {display:none}
+#wikiBar, #wikiSheet {
+    position:fixed; left:0; right:0; top:0; z-index:1200;
+    background:#252624; color:#f7eed8; font:16px/1.35 system-ui,sans-serif;
+}
+#wikiBar {box-shadow:0 1px 0 #676455,0 3px 8px #0002}
+#wikiBar nav, #wikiBar > div, #wikiSheet > div {
+    display:flex; align-items:center; gap:4px; height:44px; padding:0 10px;
+}
+#wikiBar nav {height:54px;background:#1c1e1c}
+#wikiBar :is(button,a), #wikiSheet button, #wikiTopics button, #wikiSheet summary {
+    color:inherit; background:none; border:none; cursor:pointer;
+    font:inherit; font-weight:550; text-align:left; touch-action:manipulation;
+    min-height:44px; padding:8px; border-radius:6px;
+}
+#wikiBar :is(button,a) {display:flex; align-items:center; justify-content:center; gap:6px; font-size:14px}
+#wikiBar svg {width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+#wikiBar #wikiReturn {margin-right:auto; background:#344b41; color:#b5f2ce; padding-inline:12px}
+#wikiBar #wikiTopic {
+    flex:1; min-width:0; display:block; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; font-size:16px; color:#ffcf79;
+}
+#wikiBar #wikiJump {font-size:13px}
+#wikiBar [aria-expanded=true], #wikiSheet .here, #wikiBar :is(a,button):active, #wikiSheet button:active {
+    background:#45473d; color:#ffdc8a;
+}
+#wikiBar [hidden], #wikiSheet [hidden], #wikiSheet[hidden] {display:none}
+html.wikiMenuOpen {overflow:hidden}
+#wikiSheet {
+    top:var(--wiki-head); bottom:0; z-index:1199; overflow-y:auto;
+    overscroll-behavior:contain; padding:0 max(14px,calc((100% - 44rem)/2)) 24px;
+}
+#wikiSheet > div {
+    position:sticky; top:0; z-index:1; background:#252624;
+    justify-content:space-between; padding:0 0 0 8px; height:54px;
+}
+#wikiSheet strong {color:#ffcf79}
+#wikiSheet > div button {color:#b5f2ce}
+#wikiSheet > button, #wikiSheet details button, #wikiSheet summary {
+    display:block; border-top:1px solid var(--wiki-line); width:100%; border-radius:0;
+    min-height:48px; padding:12px 10px; overflow-wrap:anywhere;
+}
+#wikiSheet summary {list-style:none}
+#wikiSheet summary::-webkit-details-marker {display:none}
+#wikiSheet summary::after, #wikiTopics button::after {
+    content:""; float:right; width:8px; height:8px; margin:7px;
+    border-right:2px solid; border-bottom:2px solid; transform:rotate(-45deg); opacity:.7;
+}
+#wikiSheet details[open] summary {color:#ffcf79}
+#wikiSheet details[open] summary::after {transform:rotate(45deg)}
+#wikiSheet details button {padding-left:30px; background:#1d1f1d; font-size:15px}
+#wikiSheet input {
+    width:100%; margin-bottom:12px; border-radius:7px; padding:10px;
+    border:1px solid #87887e; background:#171916; color:white; font:inherit; min-height:46px;
+}
+#wikiSheet input::placeholder {color:#bbbcb3}
+#wikiTopics {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(145px,46%),1fr));
+    gap:8px; margin:16px 0 22px;
+}
+#wikiTopics button {
+    font-size:15px; min-height:50px; background:var(--wiki-wash);
+    border:1px solid var(--wiki-line); padding:9px 10px; overflow-wrap:anywhere;
+}
+#wikiTopics button:active {background:var(--wiki-line)}
+#wikiTopics button::after {margin-right:2px}
+#main.wiki {
+    display:block; box-sizing:border-box; margin:auto; padding:14px 12px 48px;
+    width:100%; max-width:48rem; font-size:16px; line-height:1.5; overflow-wrap:anywhere;
+}
+#main.wiki .mainContent {margin:0; display:block}
+.wiki :is(#mainContent, .mainContent .flex, .duelList .listSide, .flexed.wide, .infoBox .infoSummary) {
+    min-width:0; max-width:100%; margin-right:0;
+}
+.wiki .mainContent .title {font-size:1.43rem; line-height:1.25; margin-bottom:8px}
+.wiki .mainContent .paragraph {margin:0 0 14px}
+.wiki .mainContent .question {margin-bottom:18px; padding-bottom:16px; border-bottom:1px solid var(--wiki-line)}
+.wiki .mainContent :is(h2,h3,h4) {font-size:1.07rem; line-height:1.35; font-weight:600}
+.wiki .mainContent .infoBox {
+    width:100%; margin:0 0 12px; padding:12px; border-radius:9px;
+    border:1px solid var(--wiki-line); background:var(--wiki-wash);
+}
+.wiki .mainContent .infoBox .type {align-items:baseline; flex-wrap:wrap; gap:4px 10px}
+.wiki .mainContent .infoBox .type h2 {border:none; margin:0; font-size:1.13rem}
+.wiki .mainContent .infoBox .type > span {font-size:.9rem}
+.wiki .mainContent .infoBox div:last-child {margin-bottom:0}
+.wiki .mainContent .infoBox .stats {border-color:var(--wiki-line); gap:8px; flex-wrap:wrap}
+.wiki .mainContent .infoBox .stats > div {margin:0; min-width:0; flex:1 1 120px}
+.wiki .mainContent .infoBox .stats .effect {flex-basis:190px}
+.wiki .mainContent .infoBox .stats .right {margin:0; padding:0; border:none}
+.wiki .mainContent .infoBox .extra {border-color:var(--wiki-line)}
+.wiki .mainContent .infoBox .reqs span {margin-left:0}
+.wiki .mainContent .infoBox .reqs span + span {margin-left:5px}
+.wiki .mainContent .infoBox .infoSummary {margin-bottom:8px}
+.wiki .mainContent .flexInfo, .wiki .mainContent .propList, .wiki .mainContent .itemlist {flex-wrap:wrap}
+.wiki .mainContent .flexInfo > * {min-width:0;margin:4px 0}
+.wiki .mainContent .duelList .listSide {width:100%;min-width:0}
+.wiki .mainContent .duelList .listSide .infoBox {width:auto;margin:6px}
+.wiki .mainContent .achieveList .achievement {
+    width:100%; margin:0; min-height:44px; align-items:center; gap:6px; flex-wrap:wrap;
+    border-bottom:1px solid var(--wiki-line); padding:6px 0;
+}
+.wiki .mainContent .achieveList .icons {margin-left:auto}
+.wiki .mainContent .tabs {max-width:100%; overflow:auto}
+.wiki .mainContent .tabs ul {flex-wrap:wrap;min-width:0}
+.wiki .mainContent .tabs a {min-height:44px; padding:6px 9px}
+.wiki .mainContent :is(input,select,textarea,.button) {max-width:100%;font-size:1rem; min-height:40px}
+.wiki .mainContent .calcInput {height:auto; min-height:40px; max-width:100%}
+.wiki .mainContent .calcInput :is(input,button) {height:40px}
+.wiki .mainContent :is(.tbl,table,pre) {display:block; max-width:100%; overflow-x:auto; overscroll-behavior-x:contain}
+.wiki .mainContent .tbl .tcell {padding:5px 12px 5px 0;min-width:6rem}
+.wiki .mainContent :is(img,canvas) {max-width:100%; height:auto}
+.wiki .mainContent :is([id^="searchResult-"],ul.paragraph) a {display:inline-block; padding:8px 0}
+@media(max-width:540px) {
+    .wiki .mainContent .infoBox.col2 > div {width:100%}
+    .wiki .mainContent .infoBox .stats .effect {flex-basis:100%}
+    .wiki .mainContent .infoBox .stats .cost {width:auto}
+}
+@media(max-width:370px) {
+    #wikiBar nav,#wikiBar > div {padding:0 5px; gap:2px}
+    #wikiBar :is(button,a),#wikiBar #wikiReturn {font-size:13px;padding-inline:6px;gap:4px}
+    #wikiBar #wikiSearch svg {display:none}
+    #wikiTopics button {font-size:14px}
+}
+#wikiSheet *, #wikiBar *, #wikiTopics button {box-sizing:border-box}
+#wikiTopics button {display:flex;align-items:center;justify-content:space-between;gap:6px}
+#wikiTopics button::after {flex-shrink:0;margin:0 3px 0 0}
+.wiki .mainContent .doublePane {flex-wrap:wrap;gap:8px}
+.wiki .mainContent .calcInput {width:11.5rem}
+.wiki .mainContent .calcInput .calcInputButton {flex:0 0 44px; min-width:44px; width:44px; min-height:44px; font-size:20px}
+.wiki .mainContent .calcInput .input {height:44px}
+.wiki .mainContent #filtering .tabs ul {width:100%;flex:1 1 auto;flex-wrap:wrap;overflow:visible}
+.wiki .mainContent #filtering .tabs {white-space:normal}
+.wiki .mainContent #filtering .tabs li {flex:auto}
+.wiki .mainContent .infoBox:has(> [id^="searchResult-"] > h1:only-child) {display:none}
+#wikiSearchNote {font-size:.9em;margin:8px 0 0}
+
+@media(min-width:680px) and (max-height:560px) {
+    :root {--wiki-head:54px}
+    #wikiBar {display:flex;align-items:center;background:#1c1e1c}
+    #wikiBar > div {flex:1; min-width:0; border-left:1px solid var(--wiki-line)}
+}

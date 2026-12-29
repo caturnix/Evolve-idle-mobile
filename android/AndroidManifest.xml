@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.local.evolve.beta15" android:versionCode="15005808" android:versionName="1.5.0-beta58.8">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.local.evolve.beta15" android:versionCode="15005809" android:versionName="1.5.0-beta58.9">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
  <application android:theme="@android:style/Theme.Material.NoActionBar" android:label="Evolve 1.5 Beta" android:icon="@drawable/launcher" android:allowBackup="false" android:usesCleartextTraffic="false" android:hardwareAccelerated="true" android:debuggable="false">
   <activity android:name="org.local.evolve.beta15.GameActivity" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|uiMode|screenLayout|density" android:windowSoftInputMode="adjustResize" android:launchMode="singleTop" android:exported="true">

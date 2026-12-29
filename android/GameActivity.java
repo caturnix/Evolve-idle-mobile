@@ -31,6 +31,17 @@ public final class GameActivity extends Activity {
         return type==null?"application/octet-stream":type;
     }
     private void notifyUser(String msg){ Toast.makeText(this,msg,Toast.LENGTH_LONG).show(); }
+    // Let Android honor the user's browser and app-link preferences.
+    private void openExternal(Uri url) {
+        if (!("https".equals(url.getScheme()) || "http".equals(url.getScheme())) ||
+                url.getHost()==null || url.getHost().isEmpty() || local(url)) return;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW,url).addCategory(Intent.CATEGORY_BROWSABLE));
+        } catch (ActivityNotFoundException | SecurityException e) {
+            notifyUser("No app available to open this link.");
+        }
+    }
+
     private WebView view(final boolean isWiki){
         WebView w=new WebView(this);
         w.setBackgroundColor(Color.rgb(30,32,42));
@@ -38,7 +49,7 @@ public final class GameActivity extends Activity {
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false); s.setAllowContentAccess(false);
         s.setBlockNetworkLoads(true); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        s.setUseWideViewPort(true); s.setLoadWithOverviewMode(isWiki);
+        s.setUseWideViewPort(true); s.setLoadWithOverviewMode(false);
         s.setBuiltInZoomControls(isWiki); s.setDisplayZoomControls(false);
         s.setSupportMultipleWindows(false);
         if(!isWiki) {
@@ -58,17 +69,21 @@ public final class GameActivity extends Activity {
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req){
                 Uri u=req.getUrl();
+                if (!req.isForMainFrame()) return true;
                 if(local(u)){
+                    // The wiki is an overlay. Its return link must never load a second game.
+                    if(isWiki && "/index.html".equals(u.getPath())){
+                        v.post(() -> { if (wiki == v) closeWiki(); });
+                        return true;
+                    }
                     if("/wiki.html".equals(u.getPath())){
                         if(isWiki)return false;
                         showWiki(u.toString()); return true;
                     }
                     return !("/index.html".equals(u.getPath())&&!isWiki);
                 }
-                if("https".equals(u.getScheme())&&req.isForMainFrame()&&req.hasGesture()){
-                    try { startActivity(new Intent(Intent.ACTION_VIEW,u).addCategory(Intent.CATEGORY_BROWSABLE)); }
-                    catch(ActivityNotFoundException ex){ notifyUser("No browser available."); }
-                }
+                // Never let either WebView navigate outside the offline app.
+                if (req.hasGesture()) openExternal(u);
                 return true;
             }
             @Override public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail detail){
@@ -114,8 +129,11 @@ public final class GameActivity extends Activity {
         game=view(false); root.addView(game); game.loadUrl(HOME+"index.html");
     }
     @Override public void onBackPressed(){
-        if(wiki!=null) closeWiki();
-        else if(game!=null) game.evaluateJavascript(
+        if(wiki!=null) {
+            WebView current=wiki;
+            current.evaluateJavascript("typeof window.closeWikiMenu==='function' && window.closeWikiMenu()",
+                handled -> { if(wiki==current && !"true".equals(handled)) closeWiki(); });
+        } else if(game!=null) game.evaluateJavascript(
             "(function(){const d=document.querySelector('#backupManager[open]');if(!d)return false;d.close();return true;})()",
             result -> { if(!"true".equals(result)) moveTaskToBack(true); });
         else moveTaskToBack(true);
@@ -140,9 +158,10 @@ public final class GameActivity extends Activity {
             runOnUiThread(()->{if(pending==null){pending=data.getBytes(StandardCharsets.UTF_8);choose(SAVE);}});
         }
         @JavascriptInterface public void about(){
-            runOnUiThread(()->new AlertDialog.Builder(GameActivity.this).setTitle("Evolve 1.5.0 Beta 58 · Build 8")
+            runOnUiThread(()->new AlertDialog.Builder(GameActivity.this).setTitle("Evolve 1.5.0 Beta 58 · Build 9")
                 .setMessage("Independent offline Android build. Evolve by Peter Motschmann (Demagorddon). MPL 2.0.\n\nGame source and license are included in the APK under assets/source and assets/LICENSE.\n\nExport a save file before uninstalling or clearing app storage. Google Drive sync is disabled. Use the system file picker to choose a backup location.")
-                .setPositiveButton("Close",null).setNeutralButton("Source",(d,id)->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/caturnix/Evolve-idle-mobile/tree/android-build")));}catch(ActivityNotFoundException ex){notifyUser("No browser available.");}}).show());
+                .setPositiveButton("Close",null).setNeutralButton("Source",(d,id) ->
+                    openExternal(Uri.parse("https://github.com/caturnix/Evolve-idle-mobile/tree/android-build"))).show());
         }
     }
     @Override protected void onActivityResult(int code,int result,Intent intent){
